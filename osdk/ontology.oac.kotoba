@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-3212
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.imitationjewelleryworkshopplantoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-3212")
+  (:iri-base "https://itonami.cloud/ns/imitation-jewellery-workshop-plant-operations#")
+
+  (class :imitation-jewellery-workshop-plant-operations/ProductionBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:imitation-jewellery-workshop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :imitation-jewellery-workshop-plant-operations/batchId)
+    (:required [:imitation-jewellery-workshop-plant-operations/batchId :imitation-jewellery-workshop-plant-operations/productType :imitation-jewellery-workshop-plant-operations/baseMetalType :imitation-jewellery-workshop-plant-operations/platingThicknessMicrons :imitation-jewellery-workshop-plant-operations/averageWeightGrams :imitation-jewellery-workshop-plant-operations/defectRatePercent :imitation-jewellery-workshop-plant-operations/startedAt :imitation-jewellery-workshop-plant-operations/operatorId])
+    (:invariant "completedAt must be null if any linked QualityInspectionRecord has inspectionResult equal to 'fail'.")
+    (:meaning "Ensures that a production batch cannot be marked completed while any associated quality inspection has a fail result."))
+
+  (class :imitation-jewellery-workshop-plant-operations/CastingEquipment
+    (:extends [:kotoba/Resource])
+    (:implements [:imitation-jewellery-workshop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :imitation-jewellery-workshop-plant-operations/equipmentId)
+    (:required [:imitation-jewellery-workshop-plant-operations/equipmentId :imitation-jewellery-workshop-plant-operations/equipmentName :imitation-jewellery-workshop-plant-operations/lastMaintenanceAt :imitation-jewellery-workshop-plant-operations/operationalStatus :imitation-jewellery-workshop-plant-operations/isSafetyCertified :imitation-jewellery-workshop-plant-operations/batchId])
+    (:invariant "startedAt must be null if any linked SafetyConcernFlag has severityLevel 'critical' and isResolved is false.")
+    (:meaning "Prevents a production batch from starting on equipment with an unresolved critical safety concern."))
+
+  (class :imitation-jewellery-workshop-plant-operations/QualityInspectionRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:imitation-jewellery-workshop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :imitation-jewellery-workshop-plant-operations/inspectionId)
+    (:required [:imitation-jewellery-workshop-plant-operations/inspectionId :imitation-jewellery-workshop-plant-operations/inspectorName :imitation-jewellery-workshop-plant-operations/inspectionResult :imitation-jewellery-workshop-plant-operations/defectDescription :imitation-jewellery-workshop-plant-operations/inspectedAt :imitation-jewellery-workshop-plant-operations/batchId])
+    (:invariant "dispatchedAt must be null unless all linked ProductionBatch records have a non-null completedAt.")
+    (:meaning "Guarantees that a shipment order references only completed production batches."))
+
+  (class :imitation-jewellery-workshop-plant-operations/ShipmentOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:imitation-jewellery-workshop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :imitation-jewellery-workshop-plant-operations/shipmentId)
+    (:required [:imitation-jewellery-workshop-plant-operations/shipmentId :imitation-jewellery-workshop-plant-operations/destinationRegion :imitation-jewellery-workshop-plant-operations/totalItemCount :imitation-jewellery-workshop-plant-operations/shippingStatus :imitation-jewellery-workshop-plant-operations/dispatchedAt :imitation-jewellery-workshop-plant-operations/batchId])
+    (:invariant "managedBatches must be empty if the WorkshopOperator certificationLevel is below the required threshold.")
+    (:meaning "Validates that only certified operators can manage production batches."))
+
+  (class :imitation-jewellery-workshop-plant-operations/SafetyConcernFlag
+    (:extends [:kotoba/Resource])
+    (:implements [:imitation-jewellery-workshop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :imitation-jewellery-workshop-plant-operations/concernId)
+    (:required [:imitation-jewellery-workshop-plant-operations/concernId :imitation-jewellery-workshop-plant-operations/concernCategory :imitation-jewellery-workshop-plant-operations/severityLevel :imitation-jewellery-workshop-plant-operations/isResolved :imitation-jewellery-workshop-plant-operations/raisedAt :imitation-jewellery-workshop-plant-operations/equipmentId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A flagged safety concern related to materials, equipment, or process in the workshop."))
+
+  (class :imitation-jewellery-workshop-plant-operations/WorkshopOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:imitation-jewellery-workshop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :imitation-jewellery-workshop-plant-operations/operatorId)
+    (:required [:imitation-jewellery-workshop-plant-operations/operatorId :imitation-jewellery-workshop-plant-operations/operatorName :imitation-jewellery-workshop-plant-operations/certificationLevel :imitation-jewellery-workshop-plant-operations/activeShifts :imitation-jewellery-workshop-plant-operations/lastActiveAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A qualified operator responsible for running the imitation jewellery workshop plant operations."))
+
+  (relation :imitation-jewellery-workshop-plant-operations/batchContainsInspection
+    (:from :imitation-jewellery-workshop-plant-operations/ProductionBatch)
+    (:to :imitation-jewellery-workshop-plant-operations/QualityInspectionRecord)
+    (:foreign-key :imitation-jewellery-workshop-plant-operations/batchId))
+
+  (relation :imitation-jewellery-workshop-plant-operations/batchUsesEquipment
+    (:from :imitation-jewellery-workshop-plant-operations/ProductionBatch)
+    (:to :imitation-jewellery-workshop-plant-operations/CastingEquipment)
+    (:foreign-key :imitation-jewellery-workshop-plant-operations/batchId))
+
+  (relation :imitation-jewellery-workshop-plant-operations/batchFulfillsShipment
+    (:from :imitation-jewellery-workshop-plant-operations/ProductionBatch)
+    (:to :imitation-jewellery-workshop-plant-operations/ShipmentOrder)
+    (:foreign-key :imitation-jewellery-workshop-plant-operations/batchId))
+
+  (relation :imitation-jewellery-workshop-plant-operations/equipmentHasSafetyConcern
+    (:from :imitation-jewellery-workshop-plant-operations/CastingEquipment)
+    (:to :imitation-jewellery-workshop-plant-operations/SafetyConcernFlag)
+    (:foreign-key :imitation-jewellery-workshop-plant-operations/equipmentId))
+
+  (relation :imitation-jewellery-workshop-plant-operations/operatorManagesBatch
+    (:from :imitation-jewellery-workshop-plant-operations/WorkshopOperator)
+    (:to :imitation-jewellery-workshop-plant-operations/ProductionBatch)
+    (:foreign-key :imitation-jewellery-workshop-plant-operations/operatorId))
+
+  (action :imitation-jewellery-workshop-plant-operations/log-production-batch
+    (:target :imitation-jewellery-workshop-plant-operations/ProductionBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a production batch record with base-metal, plating, weight, and defect data."))
+
+  (action :imitation-jewellery-workshop-plant-operations/flag-safety-concern
+    (:target :imitation-jewellery-workshop-plant-operations/SafetyConcernFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a new safety concern flag against workshop operations or equipment."))
+
+  (action :imitation-jewellery-workshop-plant-operations/schedule-equipment-maintenance
+    (:target :imitation-jewellery-workshop-plant-operations/CastingEquipment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Update the maintenance schedule and last-maintenance timestamp for casting or plating equipment."))
+
+  (action :imitation-jewellery-workshop-plant-operations/dispatch-shipment-order
+    (:target :imitation-jewellery-workshop-plant-operations/ShipmentOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a shipment order as dispatched and record the dispatch timestamp."))
+
+  (action :imitation-jewellery-workshop-plant-operations/record-quality-inspection
+    (:target :imitation-jewellery-workshop-plant-operations/QualityInspectionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log a quality inspection result against a production batch."))
+
+)
