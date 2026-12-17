@@ -8,23 +8,29 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace logProductionBatch {
+export namespace registerConceptNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    averageWeightGrams: {
-      displayName: 'AverageWeightGrams';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
-    baseMetalType: {
-      displayName: 'BaseMetalType';
+    canonicalLabel: {
+      displayName: 'CanonicalLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    batchId: {
-      displayName: 'BatchId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    classificationCode: {
+      displayName: 'ClassificationCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -34,12 +40,6 @@ export namespace logProductionBatch {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    defectRatePercent: {
-      displayName: 'DefectRatePercent';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,29 +59,35 @@ export namespace logProductionBatch {
       nullable: false;
       type: 'string';
     };
-    operatorId: {
-      displayName: 'OperatorId';
+    hierarchyDepth: {
+      displayName: 'HierarchyDepth';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    platingThicknessMicrons: {
-      displayName: 'PlatingThicknessMicrons';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    productType: {
-      displayName: 'ProductType';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    startedAt: {
-      displayName: 'StartedAt';
+    parentConceptCode: {
+      displayName: 'ParentConceptCode';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -98,18 +104,18 @@ export namespace logProductionBatch {
   };
 
   /**
-   * Create or update a production batch record with base-metal, plating, weight, and defect data.
+   * Deterministically register a ISIC-3212 concept node from the official codebook.
    */
   export interface Params {
-    readonly averageWeightGrams?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalLabel: ActionParam.PrimitiveType<'string'>;
 
-    readonly baseMetalType: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly batchId: ActionParam.PrimitiveType<'string'>;
+    readonly classificationCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly conceptNodeId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly defectRatePercent?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -117,13 +123,15 @@ export namespace logProductionBatch {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly operatorId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly hierarchyDepth: ActionParam.PrimitiveType<'integer'>;
 
-    readonly platingThicknessMicrons: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly productType: ActionParam.PrimitiveType<'string'>;
+    readonly parentConceptCode?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly schemeEntryId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,70 +141,71 @@ export namespace logProductionBatch {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create or update a production batch record with base-metal, plating, weight, and defect data.
+     * Deterministically register a ISIC-3212 concept node from the official codebook.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: logProductionBatch.Params,
+      args: registerConceptNode.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<logProductionBatch.Params>,
+      args: ReadonlyArray<registerConceptNode.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Create or update a production batch record with base-metal, plating, weight, and defect data.
+ * Deterministically register a ISIC-3212 concept node from the official codebook.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [averageWeightGrams]
- * @param {ActionParam.PrimitiveType<"string">} baseMetalType
- * @param {ActionParam.PrimitiveType<"string">} batchId
+ * @param {ActionParam.PrimitiveType<"string">} canonicalLabel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} classificationCode
+ * @param {ActionParam.PrimitiveType<"string">} conceptNodeId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} [defectRatePercent]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [operatorId]
- * @param {ActionParam.PrimitiveType<"double">} platingThicknessMicrons
- * @param {ActionParam.PrimitiveType<"string">} productType
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} hierarchyDepth
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [parentConceptCode]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [schemeEntryId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface logProductionBatch extends ActionDefinition<logProductionBatch.Signatures> {
+export interface registerConceptNode extends ActionDefinition<registerConceptNode.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'logProductionBatch';
-    description: 'Create or update a production batch record with base-metal, plating, weight, and defect data.';
-    displayName: 'Log Production Batch';
+    apiName: 'registerConceptNode';
+    description: 'Deterministically register a ISIC-3212 concept node from the official codebook.';
+    displayName: 'Register Concept Node';
     modifiedEntities: {
-      ProductionBatch: {
+      Isic3212ConceptNode: {
         created: true;
         modified: false;
       };
     };
-    parameters: logProductionBatch.ParamsDefinition;
-    rid: 'ri.action.log-production-batch';
+    parameters: registerConceptNode.ParamsDefinition;
+    rid: 'ri.action.register-concept-node';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'log-production-batch';
+    unsanitizedApiName: 'register-concept-node';
 
-    signatures: logProductionBatch.Signatures;
+    signatures: registerConceptNode.Signatures;
   };
-  apiName: 'logProductionBatch';
+  apiName: 'registerConceptNode';
   type: 'action';
-  unsanitizedApiName: 'log-production-batch';
+  unsanitizedApiName: 'register-concept-node';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const logProductionBatch: logProductionBatch = {
-  apiName: 'logProductionBatch',
+export const registerConceptNode: registerConceptNode = {
+  apiName: 'registerConceptNode',
   type: 'action',
-  unsanitizedApiName: 'log-production-batch',
+  unsanitizedApiName: 'register-concept-node',
   osdkMetadata: $osdkMetadata,
 };
